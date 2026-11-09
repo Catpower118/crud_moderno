@@ -1,0 +1,16 @@
+venv/
+.venv/
+env/
+crud/
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+*.env
+
+*.log
+
+build/
+dist/
