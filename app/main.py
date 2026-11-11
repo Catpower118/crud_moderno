@@ -3,7 +3,6 @@ from view.interfaz import Interfaz
 
 def main(page: ft.Page):
     page.title = "CRUD de productos"
-    page.badgecolor = "#24E0EA"
     
     mostrar = Interfaz(page)
     
