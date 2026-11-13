@@ -1,0 +1,116 @@
+from mysql.connector import Error
+
+class DataBase:
+    def __init__(self, conexion):
+        self.conexion = conexion
+
+    def crear_tabla_bd(self):
+        if self.conexion.conn is None:
+            return False, "Error: no hay conexion con la base de datos."
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """CREATE TABLE IF NOT EXISTS productos (
+                id INT PRIMARY KEY AUTO_INCREMENT,
+                nombre VARCHAR(50) NOT NULL,
+                descripcion VARCHAR(150),
+                cantidad INT NOT NULL,
+                precio DECIMAL(10, 2) DEFAULT 00.00 NOT NULL
+                );"""
+            cursor.execute(sql)
+            self.conexion.conn.commit()
+            return True, "Tabla creada con exito."
+        except Error as e:
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()
+
+    def insertar_producto(self, nombre, descripcion, cantidad, precio):
+        if self.conexion.conn is None:
+            return False, "Error: no hay conexion con la base de datos."
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """INSERT INTO productos (nombre, descripcion, cantidad, precio)
+                     VALUES (%s, %s, %s, %s)"""
+            values = (nombre, descripcion, cantidad, precio)
+            cursor.execute(sql, values)
+            self.conexion.conn.commit()
+            return True, "Producto agregado con exito."
+        except Error as e:
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()
+
+    def buscar_producto(self, id_producto):
+        if self.conexion.conn is None:
+            return False, "Error: no hay conexion con la base de datos."
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """SELECT id, nombre, descripcion, cantidad, precio
+                     FROM productos WHERE id = %s"""
+            cursor.execute(sql, (id_producto,))
+            fila = cursor.fetchone()
+            if fila is None:
+                return False, f"No se encontro ningun producto con ID {id_producto}."
+            return True, f"ID: {fila[0]} | Nombre: {fila[1]} | Descripcion: {fila[2]} | Cantidad: {fila[3]} | Precio: {fila[4]}"
+        except Error as e:
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()
+
+    def listar_productos(self):
+        if self.conexion.conn is None:
+            return False, "Error: no hay conexion con la base de datos."
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """SELECT * FROM productos"""
+            cursor.execute(sql)
+            filas = cursor.fetchall()
+            return True, filas
+        except Error as e:
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()
+
+    def actualizar_producto(self, id_producto, cantidad, precio):
+        if self.conexion.conn is None:
+            return False, "Error: no hay conexion con la base de datos."
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """UPDATE productos SET cantidad = %s, precio = %s WHERE id = %s"""
+            cursor.execute(sql, (cantidad, precio, id_producto))
+            self.conexion.conn.commit()
+            if cursor.rowcount == 0:
+                return False, f"No se encontro ningun producto con ID {id_producto}."
+            return True, "Producto actualizado con exito."
+        except Error as e:
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()
+
+    def eliminar_producto(self, id_producto):
+        if self.conexion.conn is None:
+            return False, "Error: no hay conexion con la base de datos."
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """DELETE FROM productos WHERE id = %s"""
+            cursor.execute(sql, (id_producto,))
+            self.conexion.conn.commit()
+            if cursor.rowcount == 0:
+                return False, f"No se encontro ningun producto con ID {id_producto}."
+            return True, "Producto eliminado con exito."
+        except Error as e:
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()

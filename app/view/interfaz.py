@@ -136,7 +136,7 @@ class Interfaz:
                 self.entrada_localhost,
                 self.entrada_contrasena,
                 self.entrada_database,
-                ft.Button("Iniciar sesión", bgcolor="blue", color="white")
+                ft.Button("Iniciar sesión", bgcolor="blue", color="white", on_click=self.sesion_vista)
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             alignment=ft.MainAxisAlignment.CENTER
@@ -192,13 +192,18 @@ class Interfaz:
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER
+                ),
+                ft.Row(
+                    controls=[
+                        ft.Button("Crear tabla", bgcolor="blue", color="white", on_click=self.crear_tabla_vista)
+                    ]
                 )
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             alignment=ft.MainAxisAlignment.CENTER
         )
     def tabla_buscar(self):
-        tabla = ft.DataTable(
+        self.tabla_productos = ft.DataTable(
             columns=[
                 ft.DataColumn(ft.Text("ID", size=20, color="white")),
                 ft.DataColumn(ft.Text("Nombre", size=20, color="white")),
@@ -208,10 +213,11 @@ class Interfaz:
             ],
             rows=[]
         )
+        self.cargar_productos_tabla()
         return ft.Container(
             content=ft.Column(
                 controls=[
-                    tabla
+                    self.tabla_productos
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 alignment=ft.MainAxisAlignment.CENTER,
@@ -225,7 +231,25 @@ class Interfaz:
             margin=10,
             alignment=ft.Alignment.CENTER
         )
-        
+
+    def cargar_productos_tabla(self):
+        self.tabla_productos.rows.clear()
+        exito, datos = self.logica.listar_productos()
+        if not exito:
+            return
+        for fila in datos:
+            self.tabla_productos.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(str(fila[0]), size=16, color="white")),
+                        ft.DataCell(ft.Text(str(fila[1]), size=16, color="white")),
+                        ft.DataCell(ft.Text(str(fila[2]), size=16, color="white")),
+                        ft.DataCell(ft.Text(str(fila[3]), size=16, color="white")),
+                        ft.DataCell(ft.Text(str(fila[4]), size=16, color="white"))
+                    ]
+                )
+            )
+
     def buscar_producto(self, e):
         self.contenedor_principal.content = ft.Column(
             controls=[
@@ -241,7 +265,7 @@ class Interfaz:
                     controls=[
                         ft.Text("Ingrese el ID del producto.", size=20, color="white"),
                         self.buscar_id,
-                        ft.Button("Buscar", bgcolor="blue", color="white")
+                        ft.Button("Buscar", bgcolor="blue", color="white", on_click=self.buscar_producto_vista)
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER
@@ -297,7 +321,7 @@ class Interfaz:
                 ),
                 ft.Row(
                     controls=[
-                        ft.Button("Actualizar producto", bgcolor="blue", color="white")
+                        ft.Button("Actualizar producto", bgcolor="blue", color="white", on_click=self.actualizar_vista_prd)
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER
@@ -323,7 +347,7 @@ class Interfaz:
                     controls=[
                         ft.Text("Ingrese el ID del producto.", size=20, color="white"),
                         self.eliminar_id,
-                        ft.Button("Eliminar", bgcolor="blue", color="white")
+                        ft.Button("Eliminar", bgcolor="blue", color="white", on_click=self.eliminar_vista)
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER
@@ -354,3 +378,83 @@ class Interfaz:
             self.entrada_cantidad.value = ""
             self.entrada_precio.value = ""
             self.page.update()
+            
+    def buscar_producto_vista(self, e):
+        try:
+            producto_buscar = self.buscar_id.value
+            exito, mensaje = self.logica.buscar_producto(producto_buscar)
+            if exito:
+                self.mensaje_exito(mensaje)
+            else:
+                self.mensaje_error(mensaje)
+        except Exception as e:
+            self.mensaje_error(f"Error: {str(e)}")
+        finally:
+            self.buscar_id.value = ""
+            self.cargar_productos_tabla()
+            self.page.update()
+
+    def eliminar_vista(self, e):
+        try:
+            id_eliminar = self.eliminar_id.value
+            exito, mensaje = self.logica.eliminar_producto(id_eliminar)
+            if exito:
+                self.mensaje_exito(mensaje)
+            else:
+                self.mensaje_error(mensaje)
+        except Exception as e:
+            self.mensaje_error(f"Error: {str(e)}")
+        finally:
+            self.eliminar_id.value = ""
+            self.page.update()
+            
+    def sesion_vista(self, e):
+        try:
+            host = self.entrada_localhost.value
+            usuario = self.entrada_sesion.value
+            contrasena = self.entrada_contrasena.value
+            database = self.entrada_database.value
+            
+            exito, mensaje = self.logica.sesion(host, usuario, contrasena, database)
+            
+            if exito:
+                self.mensaje_exito(mensaje)
+            else:
+                self.mensaje_error(mensaje)
+        except Exception as e:
+            self.mensaje_error(f"Error: {str(e)}")
+        finally:
+            self.entrada_localhost.value = ""
+            self.entrada_sesion.value = ""
+            self.entrada_contrasena.value = ""
+            self.entrada_database.value = ""
+            self.page.update()
+            
+    def actualizar_vista_prd(self, e):
+        try: 
+            id_actualizar = self.actualizar_id.value
+            cantidad_actualizar = self.actualizar_cantidad.value
+            precio_actualizar = self.actualizar_precio.value
+            
+            exito, mensaje = self.logica.actualizar_producto(id_actualizar, cantidad_actualizar, precio_actualizar)
+            if exito:
+                self.mensaje_exito(mensaje)
+            else:
+                self.mensaje_error(mensaje)
+        except Exception as e:
+            self.mensaje_error(f"Error: {str(e)}")
+        finally:
+            self.actualizar_id.value = ""
+            self.actualizar_cantidad.value = ""
+            self.actualizar_precio.value = ""
+            self.page.update()          
+            
+    def crear_tabla_vista(self, e):
+        try:
+            exito, mensaje = self.logica.crear_tabla_lg()
+            if exito:
+                self.mensaje_exito(mensaje)
+            else:
+                self.mensaje_error(mensaje)
+        except Exception as e:
+            self.mensaje_error(f"Error: {str(e)}") 
