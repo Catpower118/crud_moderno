@@ -25,6 +25,31 @@ class DataBase:
         finally:
             if cursor:
                 cursor.close()
+    
+    def crear_tabla_movimientos(self):
+        if self.conexion.conn is None:
+            return False, "Error: no hay conexion con la base de datos."
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """CREATE TABLE IF NOT EXISTS movimientos (
+                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                id_producto INT NOT NULL,
+                tipo ENUM('ENTRADA', 'SALIDA') NOT NULL,
+                cantidad INT NOT NULL,
+                fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY id_producto (id_producto),
+                FOREIGN KEY (id_producto) REFERENCES productos (id)
+                ON DELETE CASCADE
+                );"""
+            cursor.execute(sql)
+            self.conexion.conn.commit()
+            return True, "Tabla movimientos creada con exito."
+        except Error as e:
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()
 
     def insertar_producto(self, nombre, descripcion, cantidad, precio):
         if self.conexion.conn is None:
@@ -85,7 +110,7 @@ class DataBase:
         cursor = None
         try:
             cursor = self.conexion.conn.cursor()
-            sql = """UPDATE productos SET cantidad = %s, precio = %s WHERE id = %s"""
+            sql = """UPDATE productos SET cantidad = cantidad + %s, precio = %s WHERE id = %s"""
             cursor.execute(sql, (cantidad, precio, id_producto))
             self.conexion.conn.commit()
             if cursor.rowcount == 0:
@@ -96,6 +121,12 @@ class DataBase:
         finally:
             if cursor:
                 cursor.close()
+    
+    def registrar_salida_pro(self, id, cantidad, precio):
+        if self.conexion.conn is None:
+            return False, "Error: No hay conexion con la base de datos."
+        
+        
 
     def eliminar_producto(self, id_producto):
         if self.conexion.conn is None:

@@ -67,7 +67,26 @@ class Logica:
             return False, "Error: El precio debe ser un numero positivo."
 
         return self.db.actualizar_producto(id_int, cantidad_int, precio_float)
-
+    
+    def registrar_salida(self, id, cantidad, precio):
+        if not id or not cantidad or not precio:
+            return False, "Error todos los campos son obligatorios"
+        
+        try:
+            id_int = int(id)
+            cantidad_int = int(cantidad)
+            precio_int = float(precio)
+        except ValueError:
+            return False, "Error: El ID, la cantidad y el precio deben ser numeros validos."
+        
+        if cantidad_int <= 0:
+            return False, "Error: La cantidad debe ser un numero valido."
+        
+        if precio_int <= 0:
+            return False, "Error: El precio debe ser un numero valido."
+        
+        return self.db.registrar_salida_pro(id_int, cantidad_int, precio_int)
+            
     def eliminar_producto(self, id_producto):
         if not id_producto:
             return False, "Error: El ID del producto es obligatorio."
@@ -79,3 +98,8 @@ class Logica:
 
     def crear_tabla_lg(self):
         return self.db.crear_tabla_bd()
+    
+    def crear_tabla_movimientos(self):
+        return self.db.crear_tabla_movimientos()
+    
+    
