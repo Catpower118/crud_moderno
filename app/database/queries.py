@@ -37,6 +37,7 @@ class DataBase:
                 id_producto INT NOT NULL,
                 tipo ENUM('ENTRADA', 'SALIDA') NOT NULL,
                 cantidad INT NOT NULL,
+                precio DECIMAL(10, 2) DEFAULT 00.00 NOT NULL,
                 fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 KEY id_producto (id_producto),
                 FOREIGN KEY (id_producto) REFERENCES productos (id)
@@ -77,7 +78,8 @@ class DataBase:
             cursor = self.conexion.conn.cursor()
             sql = """SELECT id, nombre, descripcion, cantidad, precio
                      FROM productos WHERE id = %s"""
-            cursor.execute(sql, (id_producto,))
+            values = (id_producto,)
+            cursor.execute(sql, values)
             fila = cursor.fetchone()
             if fila is None:
                 return False, f"No se encontro ningun producto con ID {id_producto}."
@@ -112,22 +114,92 @@ class DataBase:
             cursor = self.conexion.conn.cursor()
             sql = """UPDATE productos SET cantidad = cantidad + %s, precio = %s WHERE id = %s"""
             cursor.execute(sql, (cantidad, precio, id_producto))
-            self.conexion.conn.commit()
+            
             if cursor.rowcount == 0:
                 return False, f"No se encontro ningun producto con ID {id_producto}."
+            
+            sql_mov = """
+                        INSERT INTO movimientos (id_producto, tipo, cantidad, precio)
+                        VALUES(%s, 'ENTRADA', %s, %s)"""
+            cursor.execute(sql_mov, (id_producto, cantidad, precio))
+            
+            self.conexion.conn.commit()
             return True, "Producto actualizado con exito."
         except Error as e:
             return False, f"Ocurrio un error: {str(e)}"
         finally:
             if cursor:
                 cursor.close()
-    
+                
+    def consulta_cantidad(self, id):
+        if self.conexion.conn is None:
+            return None
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """
+            SELECT cantidad FROM productos
+            WHERE id = %s
+            """
+            values = (id,)
+            cursor.execute(sql, values)
+            cantidad = cursor.fetchone()
+            if cantidad:
+                return cantidad[0]
+            else:
+                return None
+        except Error as e:
+            return None
+        finally:
+            if cursor:
+                cursor.close()
+
+    def listar_movimientos(self):
+        if self.conexion.conn is None:
+            return False, "Error: no hay conexion con la base de datos."
+        cursor = None
+        try:
+            cursor = self.conexion.conn.cursor()
+            sql = """SELECT id, id_producto, tipo, cantidad, fecha
+                     FROM movimientos ORDER BY fecha DESC"""
+            cursor.execute(sql)
+            filas = cursor.fetchall()
+            return True, filas
+        except Error as e:
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()
+
     def registrar_salida_pro(self, id, cantidad, precio):
         if self.conexion.conn is None:
             return False, "Error: No hay conexion con la base de datos."
-        
-        
+        cursor = None
+        try: 
+            cursor = self.conexion.conn.cursor()
+            sql = """
+            UPDATE productos SET cantidad = cantidad - %s, precio = %s WHERE id = %s
+            """
+            cursor.execute(sql, (cantidad, precio, id))
+            if cursor.rowcount == 0:
+                self.conexion.conn.rollback()
+                return False, f"No se encontro ningun producto con ID {id}."
 
+            sql_mov = """
+            INSERT INTO movimientos (id_producto, tipo, cantidad, precio)
+            VALUES(%s, 'SALIDA', %s, %s)"""
+            cursor.execute(sql_mov, (id, cantidad, precio))
+            self.conexion.conn.commit()
+            return True, "salida marcada con exito."
+        except Error as e:
+            if self.conexion.conn:
+                self.conexion.conn.rollback()
+            return False, f"Ocurrio un error: {str(e)}"
+        finally:
+            if cursor:
+                cursor.close()
+            
+        
     def eliminar_producto(self, id_producto):
         if self.conexion.conn is None:
             return False, "Error: no hay conexion con la base de datos."

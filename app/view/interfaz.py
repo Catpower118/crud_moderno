@@ -20,7 +20,7 @@ COL = {
 
 # campo hecho por IA
 def campo(label, ancho=280, **kwargs):
-    """Crea un TextField con estilo moderno uniforme."""
+    # creamos el TextField para los campos
     return ft.TextField(
         label=label,
         width=ancho,
@@ -54,10 +54,12 @@ def boton(texto, on_click, color=None, icon=None):
         on_click=on_click,
     )
 
+# creamos la clase Interfaz para la logica del programa
 class Interfaz:
     def __init__(self, page: ft.Page):
         self.page = page 
         self.logica = Logica()
+        # creamos el contenedor principal del programa
         self.contenedor_principal = ft.Container(
             content=ft.Column(
                 controls=[
@@ -129,6 +131,7 @@ class Interfaz:
         self.salida_cantida = campo("Cantidad del producto")
         self.salida_precio = campo("Precio")
         
+    # creamos la funcion para los mensajes de error    
     def mensaje_error(self, mensaje):
         alerta = ft.AlertDialog(
             bgcolor=COL["surface"],
@@ -141,6 +144,7 @@ class Interfaz:
         )
         self.page.show_dialog(alerta)
     
+    # creamos la funcion para los mensajes de exito
     def mensaje_exito(self, mensaje):
         alerta = ft.AlertDialog(
             bgcolor=COL["surface"],
@@ -153,6 +157,7 @@ class Interfaz:
         )
         self.page.show_dialog(alerta)
         
+    # creamos el sidebar para dividir el contenido del programa    
     def sidebar(self):
         estilo_item = lambda color: ft.ButtonStyle(
             color=color,
@@ -196,6 +201,7 @@ class Interfaz:
             border=ft.Border.all(1, COL["border"]),
         )
     
+    # creamos el titulo del programa
     def titulo(self):
         return ft.Container(
             content=ft.Row(
@@ -221,6 +227,7 @@ class Interfaz:
             ),
         )
         
+    # creamos la funcion de iniciar sesion     
     def vista_login(self, e):
         self.contenedor_principal.content = ft.Column(
             controls=[
@@ -237,7 +244,8 @@ class Interfaz:
             spacing=16,
         )
         self.page.update()
-        
+    
+    # creamos la funcion de crear productos
     def vista_crear(self):
         contenido = ft.Column(
             controls=[
@@ -296,6 +304,7 @@ class Interfaz:
         )
         return contenido
     
+    # creamos la funcion de crear tablas de productos y movimientos
     def vista_crear_tablas(self):
         estilo_card = lambda: dict(
             width=450,
@@ -342,6 +351,7 @@ class Interfaz:
             spacing=30,
         )
         
+    # creamos la funcion de tabs para dividir el contenido
     def tabs_crear(self, e):
         self.contenedor_principal.content = ft.SafeArea(
             expand=True,
@@ -381,7 +391,7 @@ class Interfaz:
         )    
         
         
-        
+    # creamos la funcion de tabla buscar
     def tabla_buscar(self):
         self.tabla_productos = ft.DataTable(
             heading_row_color=COL["primary"],
@@ -405,7 +415,8 @@ class Interfaz:
                     self.tabla_productos
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                scroll="auto"
+                scroll="auto",
+                expand=True
             ),
             width=850,
             height=420,
@@ -416,7 +427,8 @@ class Interfaz:
             border=ft.Border.all(1, COL["border"]),
             alignment=ft.Alignment.CENTER
         )
-
+    
+    # creamos la funcion para refrescar la tabla de productos
     def cargar_productos_tabla(self):
         self.tabla_productos.rows.clear()
         exito, datos = self.logica.listar_productos()
@@ -435,6 +447,26 @@ class Interfaz:
                 )
             )
 
+    def cargar_movimientos_tabla(self):
+        self.tabla_mov.rows.clear()
+        exito, datos = self.logica.listar_movimientos()
+        if not exito:
+            return
+        for fila in datos:
+            color_tipo = COL["danger"] if str(fila[2]).upper() == "SALIDA" else COL["success"]
+            self.tabla_mov.rows.append(
+                ft.DataRow(
+                    cells=[
+                        ft.DataCell(ft.Text(str(fila[0]), size=16, color=COL["primary"], weight=ft.FontWeight.BOLD)),
+                        ft.DataCell(ft.Text(str(fila[1]), size=16, color=COL["text"])),
+                        ft.DataCell(ft.Text(str(fila[2]), size=16, color=color_tipo, weight=ft.FontWeight.BOLD)),
+                        ft.DataCell(ft.Text(str(fila[3]), size=16, color=COL["text"])),
+                        ft.DataCell(ft.Text(str(fila[4]), size=16, color=COL["text_muted"]))
+                    ]
+                )
+            )
+
+    # creamos la funcion de buscar productos
     def buscar_producto(self):
         contenido = ft.Column(
             controls=[
@@ -468,9 +500,12 @@ class Interfaz:
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=18,
+            scroll="auto",
+            expand=True,
         )
         return contenido
     
+    # creamos la tabla movimientos
     def tabla_movimientos(self):
         self.tabla_mov = ft.DataTable(
             heading_row_color=COL["accent"],
@@ -486,12 +521,14 @@ class Interfaz:
             ],
             rows=[]
         )
+        self.cargar_movimientos_tabla()
         return ft.Container(
             content=ft.Column(
                 controls=[
                     self.tabla_mov
                 ],
                 scroll="auto",
+                expand=True,
                 alignment=ft.MainAxisAlignment.CENTER,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER
             ),
@@ -719,15 +756,15 @@ class Interfaz:
 
             if exito:
                 self.mensaje_exito(mensaje)
+                self.entrada_nombre.value = ""
+                self.entrada_descripcion.value = ""
+                self.entrada_cantidad.value = ""
+                self.entrada_precio.value = ""
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
             self.mensaje_error(f"Error: {str(e)}")
         finally:
-            self.entrada_nombre.value = ""
-            self.entrada_descripcion.value = ""
-            self.entrada_cantidad.value = ""
-            self.entrada_precio.value = ""
             self.page.update()
             
     def buscar_producto_vista(self, e):
@@ -817,6 +854,10 @@ class Interfaz:
             self.salida_id.value = ""
             self.salida_cantida.value = ""
             self.salida_precio.value = ""
+            if hasattr(self, "tabla_productos"):
+                self.cargar_productos_tabla()
+            if hasattr(self, "tabla_mov"):
+                self.cargar_movimientos_tabla()
             self.page.update()
             
     def crear_tabla_vista(self, e):
