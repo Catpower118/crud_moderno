@@ -1,6 +1,8 @@
 import flet as ft     
 from components.logica import Logica
 import math
+from utils.logger import Logging
+import traceback
 
 # Paleta de colores moderna (tema oscuro con acentos indigo/cyan)
 COL = {
@@ -763,7 +765,9 @@ class Interfaz:
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error(f"Error: {str(e)}")
+            self.mensaje_error("Error: ha ocurrido un problema al guardar el producto.")
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
         finally:
             self.page.update()
             
@@ -776,7 +780,9 @@ class Interfaz:
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error(f"Error: {str(e)}")
+            self.mensaje_error("Error: ha ocurrido un problema al buscar el producto.")
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
         finally:
             self.buscar_id.value = ""
             self.cargar_productos_tabla()
@@ -791,7 +797,9 @@ class Interfaz:
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error(f"Error: {str(e)}")
+            self.mensaje_error("Error: ha ocurrido un error al eliminar el producto.")
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
         finally:
             self.eliminar_id.value = ""
             self.page.update()
@@ -810,7 +818,9 @@ class Interfaz:
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error(f"Error: {str(e)}")
+            self.mensaje_error("Error: ha ocurrido un error al iniciar sesion.")
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
         finally:
             self.entrada_localhost.value = ""
             self.entrada_sesion.value = ""
@@ -830,7 +840,9 @@ class Interfaz:
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error(f"Error: {str(e)}")
+            self.mensaje_error("Error: ha ocurrido un error al actualizar el producto.")
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
         finally:
             self.actualizar_id.value = ""
             self.actualizar_cantidad.value = ""
@@ -849,7 +861,9 @@ class Interfaz:
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error(f"Error: {str(e)}")
+            self.mensaje_error("Error: ha ocurrido un error en acutalizar el producto.")
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
         finally:
             self.salida_id.value = ""
             self.salida_cantida.value = ""
@@ -868,7 +882,9 @@ class Interfaz:
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error(f"Error: {str(e)}") 
+            self.mensaje_error("Error: ha ocurrido un error al crear la tabla.") 
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
     
     def crear_tabla_mov(self, e):
         try:
@@ -878,4 +894,6 @@ class Interfaz:
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error(f"Error: {str(e)}")
+            self.mensaje_error("Error: ha ocurrido un error al crear la tabla.")
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())

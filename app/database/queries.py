@@ -1,4 +1,6 @@
 from mysql.connector import Error
+from utils.logger import Logging
+import traceback
 
 class DataBase:
     def __init__(self, conexion):
@@ -19,9 +21,12 @@ class DataBase:
                 );"""
             cursor.execute(sql)
             self.conexion.conn.commit()
+            Logging.add_to_log("info", "tabla productos creada con exito")
             return True, "Tabla creada con exito."
         except Error as e:
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error al crear la tabla"
         finally:
             if cursor:
                 cursor.close()
@@ -45,9 +50,12 @@ class DataBase:
                 );"""
             cursor.execute(sql)
             self.conexion.conn.commit()
+            Logging.add_to_log("info", "se creo la tabla movimientos")
             return True, "Tabla movimientos creada con exito."
         except Error as e:
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error al crear la tabla"
         finally:
             if cursor:
                 cursor.close()
@@ -63,9 +71,12 @@ class DataBase:
             values = (nombre, descripcion, cantidad, precio)
             cursor.execute(sql, values)
             self.conexion.conn.commit()
+            Logging.add_to_log("info", f"se agrego un producto nuevo: {nombre}")
             return True, "Producto agregado con exito."
         except Error as e:
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error al guardar el producto"
         finally:
             if cursor:
                 cursor.close()
@@ -85,7 +96,9 @@ class DataBase:
                 return False, f"No se encontro ningun producto con ID {id_producto}."
             return True, f"ID: {fila[0]} | Nombre: {fila[1]} | Descripcion: {fila[2]} | Cantidad: {fila[3]} | Precio: {fila[4]}"
         except Error as e:
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error al buscar el producto"
         finally:
             if cursor:
                 cursor.close()
@@ -101,7 +114,9 @@ class DataBase:
             filas = cursor.fetchall()
             return True, filas
         except Error as e:
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error"
         finally:
             if cursor:
                 cursor.close()
@@ -124,9 +139,12 @@ class DataBase:
             cursor.execute(sql_mov, (id_producto, cantidad, precio))
             
             self.conexion.conn.commit()
+            Logging.add_to_log("info", f"se actualizo el producto: {id_producto}")
             return True, "Producto actualizado con exito."
         except Error as e:
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error al actualizar el producto"
         finally:
             if cursor:
                 cursor.close()
@@ -149,6 +167,8 @@ class DataBase:
             else:
                 return None
         except Error as e:
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
             return None
         finally:
             if cursor:
@@ -166,7 +186,9 @@ class DataBase:
             filas = cursor.fetchall()
             return True, filas
         except Error as e:
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error al listar movimientos"
         finally:
             if cursor:
                 cursor.close()
@@ -190,11 +212,14 @@ class DataBase:
             VALUES(%s, 'SALIDA', %s, %s)"""
             cursor.execute(sql_mov, (id, cantidad, precio))
             self.conexion.conn.commit()
+            Logging.add_to_log("info", f"se registro una salida del producto: {id}")
             return True, "salida marcada con exito."
         except Error as e:
             if self.conexion.conn:
                 self.conexion.conn.rollback()
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error al registrar la salida"
         finally:
             if cursor:
                 cursor.close()
@@ -211,9 +236,12 @@ class DataBase:
             self.conexion.conn.commit()
             if cursor.rowcount == 0:
                 return False, f"No se encontro ningun producto con ID {id_producto}."
+            Logging.add_to_log("info", f"se elimino el producto: {id_producto}")
             return True, "Producto eliminado con exito."
         except Error as e:
-            return False, f"Ocurrio un error: {str(e)}"
+            Logging.add_to_log("error", str(e))
+            Logging.add_to_log("error", traceback.format_exc())
+            return False, "Ocurrio un error al eliminar el producto"
         finally:
             if cursor:
                 cursor.close()
