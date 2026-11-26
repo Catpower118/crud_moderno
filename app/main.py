@@ -4,6 +4,7 @@ from view.interfaz import Interfaz
 def main(page: ft.Page):
     page.title = "CRUD de productos"
     page.bgcolor = "#0F172A"
+    page.window.icon = "inventario.ico"
     page.theme = ft.Theme(
         color_scheme=ft.ColorScheme(
             primary="#6366F1",
@@ -37,4 +38,4 @@ def main(page: ft.Page):
     )
 
 if __name__ == "__main__":
-    ft.run(main)
+    ft.run(main, assets_dir="assets")
