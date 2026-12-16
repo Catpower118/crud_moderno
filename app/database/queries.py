@@ -7,7 +7,7 @@ class DataBase:
         self.conexion = conexion
 
     def crear_tabla_bd(self):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try:
@@ -24,6 +24,8 @@ class DataBase:
             Logging.add_to_log("info", "tabla productos creada con exito")
             return True, "Tabla creada con exito."
         except Error as e:
+            if self.conexion.conn:
+                self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
             return False, "Ocurrio un error al crear la tabla"
@@ -32,7 +34,7 @@ class DataBase:
                 cursor.close()
     
     def crear_tabla_movimientos(self):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try:
@@ -53,6 +55,8 @@ class DataBase:
             Logging.add_to_log("info", "se creo la tabla movimientos")
             return True, "Tabla movimientos creada con exito."
         except Error as e:
+            if self.conexion.conn:
+                self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
             return False, "Ocurrio un error al crear la tabla"
@@ -61,7 +65,7 @@ class DataBase:
                 cursor.close()
 
     def insertar_producto(self, nombre, descripcion, cantidad, precio):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try:
@@ -74,6 +78,8 @@ class DataBase:
             Logging.add_to_log("info", f"se agrego un producto nuevo: {nombre}")
             return True, "Producto agregado con exito."
         except Error as e:
+            if self.conexion.conn:
+                self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
             return False, "Ocurrio un error al guardar el producto"
@@ -82,7 +88,7 @@ class DataBase:
                 cursor.close()
 
     def buscar_producto(self, id_producto):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try:
@@ -104,7 +110,7 @@ class DataBase:
                 cursor.close()
 
     def listar_productos(self):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try:
@@ -122,7 +128,7 @@ class DataBase:
                 cursor.close()
 
     def actualizar_producto(self, id_producto, cantidad, precio):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try:
@@ -142,6 +148,8 @@ class DataBase:
             Logging.add_to_log("info", f"se actualizo el producto: {id_producto}")
             return True, "Producto actualizado con exito."
         except Error as e:
+            if self.conexion.conn:
+                self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
             return False, "Ocurrio un error al actualizar el producto"
@@ -150,7 +158,7 @@ class DataBase:
                 cursor.close()
                 
     def consulta_cantidad(self, id):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return None
         cursor = None
         try:
@@ -175,7 +183,7 @@ class DataBase:
                 cursor.close()
 
     def listar_movimientos(self):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try:
@@ -194,18 +202,22 @@ class DataBase:
                 cursor.close()
 
     def registrar_salida_pro(self, id, cantidad, precio):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: No hay conexion con la base de datos."
         cursor = None
         try: 
             cursor = self.conexion.conn.cursor()
             sql = """
-            UPDATE productos SET cantidad = cantidad - %s, precio = %s WHERE id = %s
+            UPDATE productos SET cantidad = cantidad - %s, precio = %s
+            WHERE id = %s AND cantidad >= %s
             """
-            cursor.execute(sql, (cantidad, precio, id))
+            cursor.execute(sql, (cantidad, precio, id, cantidad))
             if cursor.rowcount == 0:
                 self.conexion.conn.rollback()
-                return False, f"No se encontro ningun producto con ID {id}."
+                cursor.execute("""SELECT id FROM productos WHERE id = %s""", (id,))
+                if cursor.fetchone() is None:
+                    return False, f"No se encontro ningun producto con ID {id}."
+                return False, "Error la cantidad es mayor a la actual."
 
             sql_mov = """
             INSERT INTO movimientos (id_producto, tipo, cantidad, precio)
@@ -226,7 +238,7 @@ class DataBase:
             
         
     def eliminar_producto(self, id_producto):
-        if self.conexion.conn is None:
+        if not self.conexion.disponible():
             return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try:
@@ -239,6 +251,8 @@ class DataBase:
             Logging.add_to_log("info", f"se elimino el producto: {id_producto}")
             return True, "Producto eliminado con exito."
         except Error as e:
+            if self.conexion.conn:
+                self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
             return False, "Ocurrio un error al eliminar el producto"

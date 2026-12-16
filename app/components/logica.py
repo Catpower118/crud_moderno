@@ -94,12 +94,6 @@ class Logica:
         if precio_int <= 0:
             return False, "Error: El precio debe ser un numero valido."
         
-        stock_actual = self.cantidad_mayor(id_int)
-        if stock_actual is None:
-            return False, f"No se encontro ningun producto con ID {id_int}."
-        if cantidad_int > stock_actual:
-            return False, "Error la cantidad es mayor a la actual."
-
         return self.db.registrar_salida_pro(id_int, cantidad_int, precio_int)
             
     def eliminar_producto(self, id_producto):

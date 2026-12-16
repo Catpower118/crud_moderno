@@ -736,7 +736,7 @@ class Interfaz:
                     controls=[
                         ft.Text("Ingrese el ID del producto.", size=18, color=COL["text_muted"]),
                         self.eliminar_id,
-                        boton("Eliminar", self.eliminar_vista, color=COL["danger"], icon=ft.Icons.DELETE)
+                        boton("Eliminar", self.dialogo_eliminar, color=COL["danger"], icon=ft.Icons.DELETE)
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER
@@ -787,6 +787,26 @@ class Interfaz:
             self.buscar_id.value = ""
             self.cargar_productos_tabla()
             self.page.update()
+
+    def dialogo_eliminar(self, e):
+        id_producto = self.eliminar_id.value or "?"
+        alerta = ft.AlertDialog(
+            title=ft.Text("Confirmar eliminación", size=22, color=COL["danger"], weight=ft.FontWeight.BOLD),
+            content=ft.Text(f"¿Estás seguro de que deseas eliminar el producto con ID {id_producto}?",
+                            size=17, color=COL["text"]),
+            actions=[
+                ft.TextButton("Cancelar", on_click=lambda e: self.page.pop_dialog(),
+                              style=ft.ButtonStyle(color=COL["text_muted"])),
+                ft.TextButton("Eliminar", on_click=self.confirmar_eliminar,
+                              style=ft.ButtonStyle(color=COL["danger"]))
+            ]
+        )
+        self.page.show_dialog(alerta)
+
+    def confirmar_eliminar(self, e):
+        self.page.pop_dialog()
+        self.eliminar_vista(e)
+
 
     def eliminar_vista(self, e):
         try:
