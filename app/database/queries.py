@@ -28,7 +28,7 @@ class DataBase:
                 self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error al crear la tabla"
+            return False, "Error: no se pudo crear la tabla."
         finally:
             if cursor:
                 cursor.close()
@@ -59,7 +59,7 @@ class DataBase:
                 self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error al crear la tabla"
+            return False, "Error: no se pudo crear la tabla."
         finally:
             if cursor:
                 cursor.close()
@@ -82,7 +82,7 @@ class DataBase:
                 self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error al guardar el producto"
+            return False, "Error: no se pudo guardar el producto."
         finally:
             if cursor:
                 cursor.close()
@@ -100,11 +100,11 @@ class DataBase:
             fila = cursor.fetchone()
             if fila is None:
                 return False, f"No se encontro ningun producto con ID {id_producto}."
-            return True, f"ID: {fila[0]} | Nombre: {fila[1]} | Descripcion: {fila[2]} | Cantidad: {fila[3]} | Precio: {fila[4]}"
+            return True, fila
         except Error as e:
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error al buscar el producto"
+            return False, "Error: no se pudo buscar el producto."
         finally:
             if cursor:
                 cursor.close()
@@ -122,7 +122,7 @@ class DataBase:
         except Error as e:
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error"
+            return False, "Error: no se pudieron listar los productos."
         finally:
             if cursor:
                 cursor.close()
@@ -152,7 +152,7 @@ class DataBase:
                 self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error al actualizar el producto"
+            return False, "Error: no se pudo actualizar el producto."
         finally:
             if cursor:
                 cursor.close()
@@ -196,14 +196,14 @@ class DataBase:
         except Error as e:
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error al listar movimientos"
+            return False, "Error: no se pudieron listar los movimientos."
         finally:
             if cursor:
                 cursor.close()
 
     def registrar_salida_pro(self, id, cantidad, precio):
         if not self.conexion.disponible():
-            return False, "Error: No hay conexion con la base de datos."
+            return False, "Error: no hay conexion con la base de datos."
         cursor = None
         try: 
             cursor = self.conexion.conn.cursor()
@@ -217,7 +217,7 @@ class DataBase:
                 cursor.execute("""SELECT id FROM productos WHERE id = %s""", (id,))
                 if cursor.fetchone() is None:
                     return False, f"No se encontro ningun producto con ID {id}."
-                return False, "Error la cantidad es mayor a la actual."
+                return False, "Error: la cantidad es mayor a la actual."
 
             sql_mov = """
             INSERT INTO movimientos (id_producto, tipo, cantidad, precio)
@@ -231,7 +231,7 @@ class DataBase:
                 self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error al registrar la salida"
+            return False, "Error: no se pudo registrar la salida."
         finally:
             if cursor:
                 cursor.close()
@@ -255,7 +255,7 @@ class DataBase:
                 self.conexion.conn.rollback()
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Ocurrio un error al eliminar el producto"
+            return False, "Error: no se pudo eliminar el producto."
         finally:
             if cursor:
                 cursor.close()

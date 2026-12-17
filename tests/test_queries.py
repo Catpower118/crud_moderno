@@ -88,11 +88,11 @@ def test_insertar_producto_error_hace_rollback():
 
 def test_buscar_producto_encontrado():
     db, conexion = make_db()
-    cursor_of(conexion).fetchone.return_value = (1, "Teclado", "Mecanico", 5, 100.0)
-    exito, mensaje = db.buscar_producto(1)
+    fila = (1, "Teclado", "Mecanico", 5, 100.0)
+    cursor_of(conexion).fetchone.return_value = fila
+    exito, resultado = db.buscar_producto(1)
     assert exito is True
-    assert "Teclado" in mensaje
-    assert "100" in mensaje
+    assert resultado == fila
 
 
 def test_buscar_producto_no_encontrado():

@@ -34,3 +34,17 @@ def test_datos_validos_pasan_validacion():
     exito, mensaje = logica.guardar_producto("Teclado", "Mecanico gamer", "5", "250.50")
     assert exito is False
     assert "conexion" in mensaje
+
+
+def test_nombre_largo_rechazado():
+    logica = Logica()
+    exito, mensaje = logica.guardar_producto("A" * 51, "Mecanico", "5", "100")
+    assert exito is False
+    assert "50 caracteres" in mensaje
+
+
+def test_descripcion_larga_rechazada():
+    logica = Logica()
+    exito, mensaje = logica.guardar_producto("Teclado", "B" * 151, "5", "100")
+    assert exito is False
+    assert "150 caracteres" in mensaje

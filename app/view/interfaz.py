@@ -122,7 +122,8 @@ class Interfaz:
         
         # campo para la opcion actualizar
         self.actualizar_id = campo("ID del producto")
-        self.actualizar_cantidad = campo("Cantidad")
+        self.texto_cantidad_actualizar = ft.Text("Cantidad a agregar", size=17, color=COL["text"])
+        self.actualizar_cantidad = campo("Cantidad a agregar")
         self.actualizar_precio = campo("Precio")
         
         # campo para la opcion eliminar
@@ -130,7 +131,7 @@ class Interfaz:
         
         # campos para la salida del producto
         self.salida_id = campo("ID del producto")
-        self.salida_cantida = campo("Cantidad del producto")
+        self.salida_cantidad = campo("Cantidad a retirar")
         self.salida_precio = campo("Precio")
         
     # creamos la funcion para los mensajes de error    
@@ -604,7 +605,7 @@ class Interfaz:
                 ),
                 ft.Row(
                     controls=[
-                        self.texto_cantidad,
+                        self.texto_cantidad_actualizar,
                         self.actualizar_cantidad
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
@@ -654,8 +655,8 @@ class Interfaz:
                 ),
                 ft.Row(
                     controls=[
-                        ft.Text("Cantidad del producto", size=18, color=COL["text_muted"]),
-                        self.salida_cantida
+                        ft.Text("Cantidad a retirar", size=18, color=COL["text_muted"]),
+                        self.salida_cantidad
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER
@@ -771,14 +772,20 @@ class Interfaz:
         finally:
             self.page.update()
             
+    @staticmethod
+    def formatear_producto(fila):
+        id_producto, nombre, descripcion, cantidad, precio = fila
+        return (f"ID: {id_producto} | Nombre: {nombre} | Descripcion: {descripcion} "
+                f"| Cantidad: {cantidad} | Precio: {precio}")
+
     def buscar_producto_vista(self, e):
         try:
             producto_buscar = self.buscar_id.value
-            exito, mensaje = self.logica.buscar_producto(producto_buscar)
+            exito, resultado = self.logica.buscar_producto(producto_buscar)
             if exito:
-                self.mensaje_exito(mensaje)
+                self.mensaje_exito(self.formatear_producto(resultado))
             else:
-                self.mensaje_error(mensaje)
+                self.mensaje_error(resultado)
         except Exception as e:
             self.mensaje_error("Error: ha ocurrido un problema al buscar el producto.")
             Logging.add_to_log("error", str(e))
@@ -872,21 +879,21 @@ class Interfaz:
     def actualizar_salida_prod(self, e):
         try:
             id_salida = self.salida_id.value
-            cantida_salida = self.salida_cantida.value
+            cantidad_salida = self.salida_cantidad.value
             precio_salida = self.salida_precio.value
             
-            exito, mensaje = self.logica.registrar_salida(id_salida, cantida_salida, precio_salida)
+            exito, mensaje = self.logica.registrar_salida(id_salida, cantidad_salida, precio_salida)
             if exito:
                 self.mensaje_exito(mensaje)
             else:
                 self.mensaje_error(mensaje)
         except Exception as e:
-            self.mensaje_error("Error: ha ocurrido un error en acutalizar el producto.")
+            self.mensaje_error("Error: ha ocurrido un error al registrar la salida.")
             Logging.add_to_log("error", str(e))
             Logging.add_to_log("error", traceback.format_exc())
         finally:
             self.salida_id.value = ""
-            self.salida_cantida.value = ""
+            self.salida_cantidad.value = ""
             self.salida_precio.value = ""
             if hasattr(self, "tabla_productos"):
                 self.cargar_productos_tabla()

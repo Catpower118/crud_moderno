@@ -25,6 +25,12 @@ class Logica:
 
         if not re.fullmatch(r"[A-Za-zÁÉÍÓÚáéíóúÑñ0-9 .,;-]+", descripcion):
             return False, "Error: La descripcion contiene caracteres no permitidos."
+        
+        if len(producto) > 50:
+            return False, "Error: El nombre del producto no debe exceder los 50 caracteres."
+        
+        if len(descripcion) > 150:
+            return False, "Error: La descripcion del producto no debe exceder los 150 caracteres."
 
         try:
             cantidad_int = int(cantidad)
@@ -60,7 +66,7 @@ class Logica:
 
     def actualizar_producto(self, id, cantidad, precio):
         if not id or not cantidad or not precio:
-            return False, "Error todos los campos son obligatorios"
+            return False, "Error: Todos los campos son obligatorios."
 
         try:
             id_int = int(id)
@@ -79,7 +85,7 @@ class Logica:
     
     def registrar_salida(self, id, cantidad, precio):
         if not id or not cantidad or not precio:
-            return False, "Error todos los campos son obligatorios"
+            return False, "Error: Todos los campos son obligatorios."
         
         try:
             id_int = int(id)
@@ -110,9 +116,6 @@ class Logica:
     
     def crear_tabla_movimientos(self):
         return self.db.crear_tabla_movimientos()
-    
-    def cantidad_mayor(self, id):
-        return self.db.consulta_cantidad(id)
 
     def listar_movimientos(self):
         return self.db.listar_movimientos()

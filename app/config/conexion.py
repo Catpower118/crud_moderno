@@ -46,7 +46,7 @@ class Conexion:
             self.conn = None
             Logging.add_to_log("error", str(err))
             Logging.add_to_log("error", traceback.format_exc())
-            return False, "Error al conectar a la base de datos"
+            return False, "Error: no se pudo conectar a la base de datos."
 
     def _cerrar(self):
         if self.conn is not None:
