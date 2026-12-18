@@ -58,15 +58,12 @@ Hay dos formas de correr el proyecto y conviene no mezclarlas:
   ```
   (hay que correrlo desde dentro de `app/`: los assets y el icono de
   la ventana se resuelven respecto al directorio de trabajo)
+
 - **Los tests**: corren en cualquier entorno con `pytest` instalado
   (no necesitan MySQL ni flet).
   ```bash
   python -m pytest
   ```
-
-Ojo: el Python global tiene flet 0.86.5 y mysql-connector 9.7.0 (no
-coinciden con `requirements.txt`). Si instalas `-r requirements.txt`
-ahí, vas a cambiar esas versiones.
 
 ## Licencia
 
